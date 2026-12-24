@@ -1,0 +1,23 @@
+{
+  "name": "ORU BOX by BUILDICY",
+  "short_name": "ORU BOX",
+  "description": "Creative Marketing · Web · AI Automation — Make your business impossible to ignore.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#141416",
+  "theme_color": "#141416",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

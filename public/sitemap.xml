@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset
+  xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+  xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"
+>
+  <url>
+    <loc>https://portfolio.buildicy.com/</loc>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+    <image:image>
+      <image:loc>https://portfolio.buildicy.com/og-image.png</image:loc>
+      <image:title>ORU BOX by BUILDICY — Creative Marketing, Web &amp; AI Automation</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://portfolio.buildicy.com/images/kindred-drop.webp</image:loc>
+      <image:title>KindredWear Fashion E-Commerce Website by ORU BOX</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://portfolio.buildicy.com/images/rs-technologies.webp</image:loc>
+      <image:title>RS Technologies Manufacturing Website by ORU BOX</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://portfolio.buildicy.com/images/vibestayy.webp</image:loc>
+      <image:title>VibeStay Travel &amp; Hospitality Website by ORU BOX</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://portfolio.buildicy.com/images/k-ramen.webp</image:loc>
+      <image:title>K Ramen Restaurant Website by ORU BOX</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://portfolio.buildicy.com/images/ghost-noodle.webp</image:loc>
+      <image:title>Ghost Noodle Nightlife Ramen Website by ORU BOX</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://portfolio.buildicy.com/images/dharani-dates.webp</image:loc>
+      <image:title>Dharani Dates E-Commerce Store by ORU BOX</image:title>
+    </image:image>
+  </url>
+</urlset>

@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { ArrowUpRight, LogOut, Plus, Trash2, Globe, Instagram, Eye, EyeOff, RefreshCw } from "lucide-react";
+import { ArrowUpRight, LogOut, Plus, Trash2, Globe, Instagram, Eye, EyeOff, RefreshCw, Snowflake } from "lucide-react";
 import {
   getAdminProjects,
   addAdminProject,
@@ -12,6 +12,11 @@ import {
   type AdminProject,
   type AdminReel,
 } from "../lib/admin-store";
+import {
+  fetchChristmasMode,
+  getLocalChristmasMode,
+  saveChristmasMode,
+} from "../lib/theme-settings";
 import { supabase } from "../lib/supabase";
 
 export const Route = createFileRoute("/admin")({
@@ -31,6 +36,9 @@ function AdminPage() {
 
   const [projects, setProjects] = useState<AdminProject[]>([]);
   const [reels, setReels] = useState<AdminReel[]>([]);
+  const [christmasMode, setChristmasMode] = useState<boolean>(() => getLocalChristmasMode());
+  const [themeSaving, setThemeSaving] = useState(false);
+  const [themeStatus, setThemeStatus] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -68,9 +76,14 @@ function AdminPage() {
     setLoading(true);
     setActionError(null);
     try {
-      const [p, r] = await Promise.all([getAdminProjects(), getAdminReels()]);
+      const [p, r, xmas] = await Promise.all([
+        getAdminProjects(),
+        getAdminReels(),
+        fetchChristmasMode(),
+      ]);
       setProjects(p);
       setReels(r);
+      setChristmasMode(xmas.enabled);
     } catch (err) {
       setActionError(err instanceof Error ? err.message : "Failed to load data from Supabase.");
     } finally {
@@ -81,6 +94,22 @@ function AdminPage() {
   useEffect(() => {
     if (authed) fetchData();
   }, [authed]);
+
+  async function handleToggleChristmas() {
+    const next = !christmasMode;
+    setThemeSaving(true);
+    setThemeStatus(null);
+    setChristmasMode(next);
+    const result = await saveChristmasMode(next);
+    setThemeSaving(false);
+    setThemeStatus(
+      result.remoteSynced
+        ? next
+          ? "Christmas theme is ON and synced globally."
+          : "Normal theme is active (Christmas effects OFF) and synced globally."
+        : result.message ?? "Updated in this browser.",
+    );
+  }
 
   function login() {
     if (pw === ADMIN_PASSWORD) {
@@ -213,6 +242,52 @@ function AdminPage() {
       </div>
 
       <div style={styles.content}>
+        <div style={styles.themeCard}>
+          <div style={styles.themeInfo}>
+            <div style={styles.themeTitleRow}>
+              <Snowflake size={16} color={christmasMode ? "#ffe082" : "#666"} />
+              <span style={styles.themeTitle}>CHRISTMAS EFFECTS &amp; LOGO</span>
+              <span
+                style={{
+                  ...styles.themeBadge,
+                  background: christmasMode ? "rgba(255, 193, 7, 0.16)" : "rgba(255, 255, 255, 0.06)",
+                  borderColor: christmasMode ? "#ffc107" : "#333",
+                  color: christmasMode ? "#ffd54f" : "#888",
+                }}
+              >
+                {christmasMode ? "ON · CHRISTMAS" : "OFF · NORMAL"}
+              </span>
+            </div>
+            <p style={styles.themeDesc}>
+              {christmasMode
+                ? "Showing the Christmas logo, falling snowflakes, twinkling fairy lights, Santa hat, and festive hero frame."
+                : "Showing the standard ORU BOX website with original logos and no seasonal effects."}
+            </p>
+            {themeStatus && <p style={styles.themeStatus}>{themeStatus}</p>}
+          </div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={christmasMode}
+            aria-label="Toggle Christmas effects"
+            disabled={themeSaving}
+            onClick={handleToggleChristmas}
+            style={{
+              ...styles.toggleTrack,
+              background: christmasMode ? "#f59e0b" : "#262626",
+              borderColor: christmasMode ? "#ffd54f" : "#3f3f3f",
+              opacity: themeSaving ? 0.7 : 1,
+            }}
+          >
+            <span
+              style={{
+                ...styles.toggleThumb,
+                transform: christmasMode ? "translateX(26px)" : "translateX(0px)",
+              }}
+            />
+          </button>
+        </div>
+
         {actionError && <p style={{ ...styles.error, marginBottom: 16, textAlign: "left" }}>{actionError}</p>}
         {loading && <p style={styles.hint}>Loading...</p>}
 
@@ -403,4 +478,13 @@ const styles: Record<string, React.CSSProperties> = {
   listMeta: { display: "block", color: "#555", fontSize: 12, marginTop: 2 },
   listLink: { display: "flex", alignItems: "center", gap: 3, color: "#f0e040", fontSize: 11, marginTop: 4, textDecoration: "none" },
   deleteBtn: { background: "none", border: "1px solid #2a2a2a", color: "#555", borderRadius: 6, padding: "6px 8px", cursor: "pointer", flexShrink: 0 },
+  themeCard: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 20, flexWrap: "wrap" as const, background: "#111", border: "1px solid #252525", borderRadius: 14, padding: "20px 24px", marginBottom: 24 },
+  themeInfo: { flex: "1 1 280px", minWidth: 0 },
+  themeTitleRow: { display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" as const },
+  themeTitle: { fontSize: 12, fontWeight: 800, letterSpacing: 1.8, color: "#fff" },
+  themeBadge: { fontSize: 10, fontWeight: 800, letterSpacing: 1.2, border: "1px solid", borderRadius: 999, padding: "3px 10px" },
+  themeDesc: { color: "#8a8a8a", fontSize: 12.5, lineHeight: 1.5, margin: "8px 0 0" },
+  themeStatus: { color: "#f0e040", fontSize: 11.5, margin: "8px 0 0" },
+  toggleTrack: { position: "relative" as const, width: 58, height: 32, borderRadius: 999, border: "1.5px solid", padding: 3, cursor: "pointer", flexShrink: 0, transition: "background 0.25s ease, border-color 0.25s ease" },
+  toggleThumb: { display: "block", width: 24, height: 24, borderRadius: "50%", background: "#fff", boxShadow: "0 2px 6px rgba(0,0,0,0.35)", transition: "transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1)" },
 };
